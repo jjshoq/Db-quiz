@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database Final — Practice Quiz</title>
+<style>
+  :root{
+    --ink:#10131a;
+    --panel:#171b24;
+    --panel-2:#1f2430;
+    --line:#2b3140;
+    --muted:#8a93a6;
+    --text:#e7ebf3;
+    --amber:#F2A40F;
+    --amber-soft:#3a2c08;
+    --green:#3fbf7f;
+    --green-soft:#0f2a1d;
+    --red:#e8635f;
+    --red-soft:#2c1413;
+    --blue:#5aa0e8;
+    --mono:'Courier New',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 600px at 12% -8%, #1a2030 0%, transparent 60%),
+      var(--ink);
+    color:var(--text);
+    font-family:Calibri,'Segoe UI',system-ui,sans-serif;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+
+  header.masthead{
+    border-bottom:1px solid var(--line);
+    padding-bottom:20px;margin-bottom:8px;
+  }
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--amber);margin:0 0 8px;
+  }
+  h1{
+    font-family:Cambria,Georgia,serif;font-weight:700;
+    font-size:34px;line-height:1.1;margin:0 0 6px;letter-spacing:-.01em;
+  }
+  .sub{color:var(--muted);font-size:15px;margin:0}
+
+  /* Mode toggle */
+  .modebar{
+    display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 10px;
+  }
+  .modebtn{
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    padding:9px 14px;border-radius:9px;cursor:pointer;font-size:14px;
+    font-family:inherit;transition:.15s;
+  }
+  .modebtn:hover{border-color:var(--amber)}
+  .modebtn.active{background:var(--amber);color:#1a1300;border-color:var(--amber);font-weight:700}
+
+  /* Topic filter */
+  .topicrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+  .chip{
+    background:var(--panel-2);border:1px solid var(--line);color:var(--muted);
+    padding:5px 11px;border-radius:999px;cursor:pointer;font-size:12.5px;
+    font-family:var(--mono);letter-spacing:.03em;transition:.15s;user-select:none;
+  }
+  .chip:hover{color:var(--text);border-color:var(--muted)}
+  .chip.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+
+  /* Progress */
+  .progress{
+    display:flex;align-items:center;gap:14px;margin:0 0 22px;
+    font-family:var(--mono);font-size:13px;color:var(--muted);
+  }
+  .bar{flex:1;height:7px;background:var(--panel);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),#ffce5a);transition:width .35s}
+  .score-pill{color:var(--green)}
+
+  /* Card */
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:24px 24px 22px;margin:0 0 20px;
+  }
+  .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+  .qnum{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.12em}
+  .qtag{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);
+    padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .qtext{font-size:18px;line-height:1.45;margin:0 0 18px}
+  .qtext code, .opt code, .explain code{
+    font-family:var(--mono);background:var(--panel-2);border:1px solid var(--line);
+    padding:1px 6px;border-radius:5px;font-size:.9em;color:#ffd98a;
+  }
+  pre.code{
+    font-family:var(--mono);background:#0d1016;border:1px solid var(--line);
+    border-radius:9px;padding:12px 14px;overflow-x:auto;font-size:13.5px;
+    color:#d7e2ff;margin:0 0 16px;line-height:1.5;
+  }
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;
+    background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    padding:13px 15px;border-radius:11px;cursor:pointer;font-size:15.5px;
+    font-family:inherit;line-height:1.4;transition:.13s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--amber);transform:translateX(2px)}
+  .opt:disabled{cursor:default}
+  .opt .key{
+    font-family:var(--mono);font-size:13px;font-weight:700;
+    min-width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
+    background:var(--ink);border:1px solid var(--line);color:var(--muted);flex-shrink:0;margin-top:1px;
+  }
+  .opt.correct{background:var(--green-soft);border-color:var(--green)}
+  .opt.correct .key{background:var(--green);color:#04130b;border-color:var(--green)}
+  .opt.wrong{background:var(--red-soft);border-color:var(--red)}
+  .opt.wrong .key{background:var(--red);color:#1a0605;border-color:var(--red)}
+  .opt.dim{opacity:.5}
+  .mark{margin-left:auto;font-size:17px;flex-shrink:0}
+
+  .explain{
+    margin-top:16px;border-left:3px solid var(--amber);
+    background:var(--amber-soft);border-radius:0 10px 10px 0;
+    padding:13px 16px;font-size:14.5px;color:#f0e6cf;display:none;
+  }
+  .explain.show{display:block;animation:fade .3s}
+  .explain b{color:var(--amber)}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+  .btn{
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    padding:11px 20px;border-radius:10px;cursor:pointer;font-size:15px;font-family:inherit;transition:.15s;
+  }
+  .btn:hover:not(:disabled){border-color:var(--amber)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.primary{background:var(--amber);color:#1a1300;border-color:var(--amber);font-weight:700}
+
+  /* Results */
+  .results{text-align:center;padding:30px 10px}
+  .results .big{font-family:Cambria,Georgia,serif;font-size:60px;font-weight:700;margin:0;line-height:1}
+  .results .pct{color:var(--amber)}
+  .results p{color:var(--muted);font-size:15px}
+  .breakdown{text-align:left;margin:24px auto 0;max-width:560px}
+  .brow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .brow .bname{flex:1;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .brow .bmini{width:120px;height:6px;background:var(--panel);border-radius:999px;overflow:hidden}
+  .brow .bmini > i{display:block;height:100%;background:var(--green)}
+  .brow .bscore{width:54px;text-align:right;font-family:var(--mono);font-size:12.5px}
+
+  .hidden{display:none !important}
+  .cheatlink{color:var(--amber);text-decoration:none;border-bottom:1px dotted var(--amber)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:40px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">Database Systems · Final Review</p>
+    <h1>Practice Quiz</h1>
+    <p class="sub">Every topic from L1–L5: classification, modeling, normalization, SQL, and MongoDB. Answer positions are shuffled. Need the syntax? See the <a class="cheatlink" href="cheatsheet.html">code cheat sheet</a>.</p>
+  </header>
+
+  <div class="modebar" id="modebar">
+    <button class="modebtn active" data-mode="study">Study mode <span style="opacity:.7;font-size:12px">· instant feedback</span></button>
+    <button class="modebtn" data-mode="exam">Exam mode <span style="opacity:.7;font-size:12px">· score at end</span></button>
+  </div>
+
+  <div class="topicrow" id="topicrow"></div>
+
+  <div class="progress" id="progress">
+    <span id="counter">—</span>
+    <div class="bar"><i id="barfill"></i></div>
+    <span class="score-pill" id="scorepill"></span>
+  </div>
+
+  <div id="quizarea"></div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/* ============================================================
+   QUESTION BANK
+   answer = index (0-3) of the correct option. Positions were
+   deliberately shuffled across the set so the key isn't patterned.
+   ============================================================ */
+const QUESTIONS = [
+{topic:"Classification",q:"A database kept in one single physical location, simple to administer but a single point of failure, is described as:",
+opts:["A centralized database","A distributed database","A replicated database","A federated database"],answer:0,
+exp:"A <b>centralized</b> database keeps all data in one physical place — easy to administer with no risk of sites holding different copies, but it becomes a single point of failure and can overload the server."},
+{topic:"Classification",q:"Data kept in multiple physical locations, often replicated across nodes for redundancy and faster local access, describes a:",
+opts:["Single-user database","Centralized database","Transactional database","Distributed database"],answer:3,
+exp:"A <b>distributed</b> database stores data across multiple locations. Replication across nodes gives redundancy — if one node fails, no data is necessarily lost. The trade-off is that it's harder to configure and maintain."},
+{topic:"Classification",q:"Which system is designed and optimized for real-time, day-to-day operations using OLTP?",
+opts:["A distributed file system","A data warehouse","An OLAP cube","A transactional database"],answer:3,
+exp:"<b>Transactional databases (OLTP)</b> process real-time data for daily operations, reading and writing quickly while maintaining integrity. A <b>data warehouse</b> uses <b>OLAP</b> for analysis instead."},
+{topic:"Classification",q:"Amazon suggesting 'people who looked at this item ultimately bought this item' is a classic example of:",
+opts:["OLTP processing","A single-user database","OLAP / data warehouse analysis","A centralized backup"],answer:2,
+exp:"That kind of analytical, pattern-finding query over accumulated history is <b>OLAP</b> — the job of a <b>data warehouse</b>, which captures day-to-day transactions plus processed/analyzed information."},
+{topic:"Data Models",q:"In translating business rules to a data model, nouns typically become ____ and verbs typically become ____.",
+opts:["entities / relationships","relationships / entities","constraints / attributes","attributes / keys"],answer:0,
+exp:"Generally <b>nouns become entities</b> (tables/relations) and <b>verbs become relationships</b> ('a doctor HAS patients'). Entity names should always be <b>singular</b> (e.g., <code>student</code>)."},
+{topic:"Data Models",q:"Which is the highest level of abstraction among data model categories?",
+opts:["Record-based model","Conceptual data model","Representational/implementation model","Physical data model"],answer:1,
+exp:"The three categories are <b>conceptual (high-level)</b>, <b>representational/implementation</b>, and <b>physical (low-level)</b>. Conceptual, based on entities and relationships, is the most abstract."},
+{topic:"Data Models",q:"By 'abstraction' in data modeling, we mean:",
+opts:["The set of SQL queries used to retrieve data","A simplified idea or text representation of what something looks like","The data types, relationships, and constraints","The physical storage location on disk"],answer:1,
+exp:"<b>Abstraction</b> = the simplified 'idea' or text representation of what something looks like. <b>Structure</b>, by contrast, refers to the data types, relationships, and constraints."},
+{topic:"Keys",q:"A primary key's essential role is best summarized as:",
+opts:["Storing data in sorted order","Determinism — it determines the other attributes","Speeding up all possible searches","Encryption of sensitive fields"],answer:1,
+exp:"A primary key is one or more attributes that <b>uniquely identify a row</b>; its role is <b>determinism</b> — A determines B. The QID determines the patient name, but the name does not determine the QID."},
+{topic:"Keys",q:"B is functionally dependent on A when:",
+opts:["A and B are stored in different tables","A determines one and only one value of B","B is a foreign key referencing A","A and B together form a composite key"],answer:1,
+exp:"<b>Functional dependence</b>: B depends on A if each value of A determines exactly one value of B. A phone number does <i>not</i> determine a patient's name, because two people can share a number."},
+{topic:"Keys",q:"<code>StudentID, Course, Semester → Grade</code> is an example of which key type?",
+opts:["Foreign key","Surrogate key","Secondary key","Composite key"],answer:3,
+exp:"A <b>composite key</b> comprises multiple columns needed to uniquely identify a row. A student can't be enrolled in the same course twice in one semester, so all three columns together determine the grade."},
+{topic:"Keys",q:"In the schema <code>PRODUCT (PROD_CODE, …, VEND_CODE)</code> where VEND_CODE is the primary key of VENDOR, VEND_CODE inside PRODUCT is a:",
+opts:["Candidate key","Secondary key","Foreign key","Composite key"],answer:2,
+exp:"A <b>foreign key</b> is an attribute that matches the primary key of a related table. <code>VEND_CODE</code> links each product back to its vendor."},
+{topic:"Keys",q:"In relational schema notation, key fields are shown by being:",
+opts:["Placed in parentheses","Written in lowercase","Underlined (and usually bold)","Prefixed with a $ sign"],answer:2,
+exp:"In a relational schema, the relation name comes first, attributes go in parentheses, and <b>key fields are underlined</b> (usually bold) to stand out: <code>VENDOR(<u>VEND_CODE</u>, …)</code>."},
+{topic:"Keys",q:"A phone number used to narrow down a search but which isn't guaranteed unique is best called a:",
+opts:["Composite key","Primary key","Secondary key","Foreign key"],answer:2,
+exp:"A <b>secondary key</b> is any key used for data retrieval. It needn't be unique (children may share a parent's number) and it shrinks the search list to a few candidates."},
+{topic:"Relationships",q:"Which cardinality is the MOST common in a relational model?",
+opts:["1:1 (one-to-one)","M:N (many-to-many)","N:1 recursive","1:M (one-to-many)"],answer:3,
+exp:"<b>1:M (one-to-many)</b> is the most common relationship — e.g., one patient undergoes many tests, but each test belongs to a single patient. 1:1 is fairly rare."},
+{topic:"Relationships",q:"'A patient is prescribed multiple medicines and a medicine is prescribed to multiple patients' is which cardinality?",
+opts:["1:M","M:N","M:1","1:1"],answer:1,
+exp:"Both sides are 'multiple', so this is <b>M:N (many-to-many)</b>. In the relational model these are resolved with a bridge (junction) table."},
+{topic:"Relationships",q:"A relationship should always be read:",
+opts:["From the foreign key side only","In both directions","From the strong entity only","Only at the physical model stage"],answer:1,
+exp:"Relationships are <b>read in both directions</b>: 'a student is enrolled in a course' AND 'a course has students enrolled in it'."},
+{topic:"Rel. Algebra",q:"Which relational algebra operator lists all rows from a table that satisfy a condition?",
+opts:["SELECT","PRODUCT","UNION","PROJECT"],answer:0,
+exp:"<b>SELECT</b> returns the rows (tuples) matching a condition. Don't confuse it with PROJECT, which chooses columns. Note SQL's <code>SELECT</code> statement actually does both jobs."},
+{topic:"Rel. Algebra",q:"Choosing only specific attributes (columns) of a table is the job of which operator? (The same term reappears in MongoDB.)",
+opts:["JOIN","SELECT","DIFFERENCE","PROJECT"],answer:3,
+exp:"<b>PROJECT</b> selects attributes (columns). The term <b>projection</b> reappears in MongoDB's <code>find()</code> second parameter."},
+{topic:"Rel. Algebra",q:"UNION combines all entries from both tables with no duplicates, but requires the tables to be:",
+opts:["Joined on a foreign key","Indexed on the same column","Stored on the same node","Union compatible"],answer:3,
+exp:"<b>UNION</b> returns all rows from both tables without duplicates, but the tables must be <b>union compatible</b> (same attributes/structure)."},
+{topic:"Rel. Algebra",q:"Which operator returns only the rows the two tables have in common?",
+opts:["DIFFERENCE","INTERSECT","PRODUCT","UNION"],answer:1,
+exp:"<b>INTERSECT</b> returns rows common to both tables — e.g., students enrolled in <i>both</i> of two classes."},
+{topic:"Rel. Algebra",q:"The 'cartesian product' or 'cross product' — all possible pairs of rows from two tables — is the:",
+opts:["NATURAL JOIN operator","PRODUCT operator","DIFFERENCE operator","INTERSECT operator"],answer:1,
+exp:"<b>PRODUCT</b> produces every possible pairing of rows (and all columns) from the two tables — the Cartesian/cross product."},
+{topic:"Rel. Algebra",q:"An inner join includes:",
+opts:["Only rows where the primary key and foreign key match","All rows from the left table regardless of matches","Rows in the first table but not the second","All possible row pairings"],answer:0,
+exp:"An <b>inner join</b> includes only rows where the <b>PK and FK match</b>. A patient with no appointment won't appear. A <b>natural join</b> is a special case of the inner join."},
+{topic:"Lifecycle",q:"In the Database Initial Study phase, which of these is a core activity?",
+opts:["Running security audits","Building indexes for slow queries","Defining problems, constraints, objectives, scope and boundaries","Loading and converting data"],answer:2,
+exp:"The <b>Initial Study</b> analyzes the current situation and <b>defines problems/constraints, objectives, and scope/boundaries</b>. Loading data happens later in Implementation; audits happen in Maintenance."},
+{topic:"Lifecycle",q:"Installing the DBMS, creating the database, and loading/converting data happens in which phase?",
+opts:["Testing","Implementation and Loading","Database Design","Operation"],answer:1,
+exp:"<b>Implementation and Loading</b> covers installing the DBMS, creating the database, and loading or converting the data."},
+{topic:"Lifecycle",q:"Backups and recovery, monitoring slow responses, and security audits belong to which phase?",
+opts:["Testing","Operation","Maintenance","Initial Study"],answer:2,
+exp:"<b>Maintenance</b> handles backups & recovery, enhancing slow responses, and security audits. <b>Operation</b> collects usage statistics while the system runs."},
+{topic:"C/L/P Models",q:"Column data types are specified in which model only?",
+opts:["Physical","Logical","Conceptual","All three equally"],answer:0,
+exp:"Per the textbook table, <b>column data types</b> appear only in the <b>physical</b> model. Table names and column names also first appear there."},
+{topic:"C/L/P Models",q:"Which model first introduces attributes, primary keys, and foreign keys, and resolves M:N relationships with bridging tables?",
+opts:["Representational","Physical","Conceptual","Logical"],answer:3,
+exp:"The <b>logical</b> model adds attributes, primary keys, and foreign keys, and resolves many-to-many relationships using bridge tables — but stays independent of any specific DBMS and usually ignores data types."},
+{topic:"C/L/P Models",q:"Which statement about the conceptual model is TRUE?",
+opts:["It is aimed to be understandable by non-technical stakeholders","It is tied to a specific DBMS","It specifies indexes and storage drives","It must include all column data types"],answer:0,
+exp:"The <b>conceptual</b> model is the highest abstraction, focused on entities and relationships, <b>understandable by non-technical stakeholders</b>, and valid even if you later use MongoDB. ERDs are the typical tool."},
+{topic:"C/L/P Models",q:"In MySQL Workbench (physical modeling), N:M relationships are:",
+opts:["Resolved by adding a foreign key to either side","Always automatically resolved as a bridge table","Not allowed at all","Stored as JSON columns"],answer:1,
+exp:"Workbench does physical modeling, so <b>N:M relations are always auto-resolved as a bridge table</b>. Also, you can't create relations in Workbench unless the tables have primary keys."},
+{topic:"C/L/P Models",q:"In MySQL Workbench symbols, a blue diamond next to a column means:",
+opts:["The column is a primary key","An optional foreign key","A mandatory column (not null)","The column is a foreign key"],answer:2,
+exp:"A <b>solid blue diamond</b> = mandatory (not null) column; an <b>open blue diamond</b> = optional. A yellow key = primary key; a red key = FK that's part of the PK."},
+{topic:"ER Mapping",q:"When implementing a 1:M relationship, the foreign key goes:",
+opts:["In a new bridge table","On whichever side the designer prefers","On the 'many' side","On the 'one' side"],answer:2,
+exp:"For <b>1:M</b>, the foreign key goes into the <b>'many' side</b>. There are many instructors per department, so the FK goes in the Instructor entity."},
+{topic:"ER Mapping",q:"To implement an M:N relationship you must:",
+opts:["Use a 1:1 relationship twice","Put a foreign key on the stronger entity","Create a bridge table containing the primary keys of both tables","Combine the two entities into one"],answer:2,
+exp:"For <b>M:N</b>, create a <b>bridge table</b> holding both tables' primary keys (both become PK and FK there — an identifying relationship). Add any extra attributes the problem needs."},
+{topic:"ER Mapping",q:"For a 1:1 relationship where one side is optional, the foreign key is best placed:",
+opts:["In the optional-side entity","It cannot be implemented","In a new bridge table","In the mandatory-side entity"],answer:0,
+exp:"In a 1:1 where one side is optional, put the FK in the <b>optional side</b>. If each instructor must have an office but offices may be unassigned, the FK goes in the instructor entity."},
+{topic:"Normalization",q:"Normalization is fundamentally the process of:",
+opts:["Converting tables into JSON documents","Combining many tables into one wide table for speed","Adding indexes to every column","Decomposing larger relations into narrower ones with appropriate relationships"],answer:3,
+exp:"<b>Normalization</b> analyzes and corrects table structures to minimize redundancy by <b>decomposing wide relations into narrower ones</b> with appropriate relationships."},
+{topic:"Normalization",q:"An anomaly where deleting a row unintentionally removes other important data (e.g., the last person on a project deletes the project) is a(n):",
+opts:["Delete anomaly","Transitive anomaly","Insert anomaly","Update anomaly"],answer:0,
+exp:"That's a <b>delete anomaly</b>. <b>Update</b> anomalies require changing many rows; <b>insert</b> anomalies block adding a row for lack of other required data (e.g., a new hire needs a fake project)."},
+{topic:"Normalization",q:"The requirement for First Normal Form (1NF) is:",
+opts:["Every table has a surrogate key","No partial dependencies","Single-valued (atomic) attributes and no repeating groups","No transitive dependencies"],answer:2,
+exp:"<b>1NF</b>: the table contains only <b>single-valued (atomic)</b> attributes and <b>no repeating groups</b> of attributes. 'Atomic' = cannot be meaningfully divided further."},
+{topic:"Normalization",q:"A column storing 'Smith, USA' (name + nationality together) violates 1NF because it is:",
+opts:["A repeating group","A transitive dependency","Non-atomic / a composite value","A partial dependency"],answer:2,
+exp:"A single cell holding two pieces of data is a <b>composite (non-atomic) value</b>, which violates 1NF. The fix is to split it into separate atomic columns."},
+{topic:"Normalization",q:"Second Normal Form (2NF) requires the table to be in 1NF AND to have:",
+opts:["Only atomic surrogate keys","No partial dependencies (every non-key attribute depends on the whole key)","No transitive dependencies","No foreign keys"],answer:1,
+exp:"<b>2NF</b> = 1NF + <b>no partial dependencies</b>: every non-key attribute must depend on the <i>entire</i> composite key, not just part of it."},
+{topic:"Normalization",q:"A partial dependency can ONLY occur when a table has:",
+opts:["A surrogate key","A composite primary key","A single-column primary key","A foreign key"],answer:1,
+exp:"A <b>partial dependency</b> means a non-key attribute depends on only part of the key — which is only possible with a <b>composite primary key</b>. No composite key ⇒ no partial dependency to worry about."},
+{topic:"Normalization",q:"Given key {Patient_ID, Room}, the Patient name depends only on Patient_ID. This is a:",
+opts:["Transitive dependency","Partial dependency","Multivalued dependency","Repeating group"],answer:1,
+exp:"The determinant (Patient_ID) is only <i>part</i> of the composite key, so the patient name's dependence on it is a <b>partial dependency</b> — a 2NF violation. Fix: split patient data into its own table."},
+{topic:"Normalization",q:"Third Normal Form (3NF) requires 2NF plus:",
+opts:["All attributes atomic","No transitive functional dependencies on the primary key","No partial dependencies","No composite keys"],answer:1,
+exp:"<b>3NF</b> = 2NF + <b>no transitive dependencies</b>. A transitive dependency is when a non-key attribute depends on another non-key attribute rather than directly on the key."},
+{topic:"Normalization",q:"<code>{Date, Patient_ID, Medicine} → {Doctor_ID} → {Doctor_Name}</code> illustrates a:",
+opts:["Transitive dependency","Partial dependency","Multivalued dependency","Composite dependency"],answer:0,
+exp:"Doctor_Name depends on Doctor_ID, which depends on the key — a chain. That's a <b>transitive dependency</b>, violating 3NF. Fix: move Doctor_ID/Doctor_Name into their own table."},
+{topic:"Normalization",q:"If a design is in 3NF, it is necessarily also:",
+opts:["Denormalized","In 1NF and 2NF","Free of all foreign keys","In BCNF and 4NF"],answer:1,
+exp:"Normal forms are <b>built on top of each other</b>: a 3NF design is automatically <b>1NF and 2NF</b> too. (It is not automatically BCNF/4NF.)"},
+{topic:"Normalization",q:"Deliberately converting tables into a LOWER normal form to speed up reporting (common in data warehousing) is called:",
+opts:["Denormalization","Normalization","Atomization","Sharding"],answer:0,
+exp:"<b>Denormalization</b> intentionally lowers the normal form to improve processing/reporting speed — useful for data warehousing. Example: storing a precomputed transcript rather than recomputing from every test."},
+{topic:"SQL DDL",q:"Which MySQL text type does NOT store its data directly in the table row and counts only ~9–12 bytes toward the row limit?",
+opts:["char(n)","BLOB","varchar(n)","text"],answer:3,
+exp:"<b>text</b> is stored outside the row and counts only ~9–12 bytes toward MySQL's 65,535-byte row limit, whereas <code>char()</code> and <code>varchar()</code> count their full length."},
+{topic:"SQL DDL",q:"You CANNOT delete (drop) a table when:",
+opts:["It uses auto_increment","Another table's foreign key still references it","It contains any data","It has a primary key"],answer:1,
+exp:"You can't drop a table referenced by another table's <b>foreign key</b> unless you first drop the related table or remove the constraint. (You also can't drop a table that isn't there.)"},
+{topic:"SQL DDL",q:"Which constraint validates a value each time you insert or modify a row, e.g., keeping temperature between 30 and 50?",
+opts:["UNIQUE","DEFAULT","NOT NULL","CHECK"],answer:3,
+exp:"A <b>CHECK</b> constraint restricts allowed values (using =, !=, <, >, etc.) and is verified on every insert/modify; if it fails, the change is rejected."},
+{topic:"SQL DDL",q:"Why is naming a foreign key constraint (e.g., <code>constraint fk_name foreign key…</code>) useful?",
+opts:["It is required by MySQL","It makes the constraint easier to change or remove later with ALTER TABLE","It encrypts the relationship","It makes inserts faster"],answer:1,
+exp:"<b>Named constraints</b> are easier to change or drop later via <code>ALTER TABLE … DROP CONSTRAINT name</code>. (Named primary keys aren't used in MySQL but are supported in Oracle.)"},
+{topic:"SQL DML",q:"Which four statements make up DML (Data Manipulation Language)?",
+opts:["COMMIT, ROLLBACK, SAVEPOINT, GRANT","GROUP BY, HAVING, ORDER BY, LIMIT","CREATE, ALTER, DROP, TRUNCATE","SELECT, INSERT, UPDATE, DELETE"],answer:3,
+exp:"<b>DML = SELECT, INSERT, UPDATE, DELETE</b>. The last three only appear to the current user until <code>COMMIT</code>."},
+{topic:"SQL DML",q:"During an INSERT, a column you omit will receive what value (assuming no default constraint)?",
+opts:["The previous row's value","Zero","NULL","An empty string"],answer:2,
+exp:"Omitted columns get <b>NULL</b> unless a DEFAULT exists. You may list columns in any order, but you cannot omit any column with a <code>NOT NULL</code> constraint."},
+{topic:"SQL DML",q:"Which command makes uncommitted changes visible to other users?",
+opts:["SAVEPOINT;","START TRANSACTION;","ROLLBACK;","COMMIT;"],answer:3,
+exp:"<b>COMMIT;</b> records changes and makes them visible to others. <b>ROLLBACK;</b> undoes them — and a lost connection acts like a rollback."},
+{topic:"SQL DML",q:"To test whether a column has no value, you must write:",
+opts:["<code>column equals null</code>","<code>column == null</code>","<code>column is null</code>","<code>column = null</code>"],answer:2,
+exp:"You must use <b><code>column is null</code></b> (and <code>is not null</code>). <code>column = null</code> does not work in SQL."},
+{topic:"SQL DML",q:"<code>select * from student where name like '%m%'</code> returns students whose name:",
+opts:["Starts with m","Contains m anywhere","Is exactly 'm'","Ends with m"],answer:1,
+exp:"<code>%</code> matches any character(s). <code>'%m%'</code> = <b>contains m</b>; <code>'m%'</code> = starts with m; <code>'%m'</code> = ends with m."},
+{topic:"SQL DML",q:"Which operator is shorthand for <code>column &gt;= 4 and column &lt;= 10</code>?",
+opts:["<code>range(4,10)</code>","<code>in (4,10)</code>","<code>between 4 and 10</code>","<code>like '4-10'</code>"],answer:2,
+exp:"<b><code>between 4 and 10</code></b> is inclusive shorthand for <code>&gt;= 4 and &lt;= 10</code>. Use <code>in (…)</code> to match a list of discrete values."},
+{topic:"SQL DML",q:"The biggest danger when running an UPDATE or DELETE is:",
+opts:["Forgetting the COMMIT","Using the wrong (or missing) WHERE filter and changing/deleting every row","Renaming a column","Using a foreign key"],answer:1,
+exp:"An incorrect or missing <b>WHERE</b> filter can update or delete the <b>entire table</b>. Both commands are very similar in structure and equally dangerous."},
+{topic:"SQL DML",q:"To rename a column in your result set (handy for calculations) you use:",
+opts:["A foreign key","A view","A trigger","A column alias (the AS clause)"],answer:3,
+exp:"A <b>column alias</b> (<code>AS</code>) renames a column in the output — very handy for renaming something like <code>sum(regular_price)</code> to a usable name."},
+{topic:"SQL DML",q:"Which statement about ORDER BY is correct?",
+opts:["SELECT always guarantees primary-key order, so ORDER BY is redundant","ASC is the default, and ORDER BY must come after the WHERE clause","Ordering is fast, so always sort results","DESC is the default if nothing is written"],answer:1,
+exp:"SELECT does <b>not</b> guarantee any order. <b>ASC is the default</b>, and <b>ORDER BY comes after WHERE</b>. Sorting is slow, so only do it when needed."},
+{topic:"SQL DML",q:"If you UPDATE the primary key of a parent table and want the child's foreign keys to follow automatically, you use:",
+opts:["a trigger only","<code>on delete cascade</code>","<code>on update cascade</code>","a check constraint"],answer:2,
+exp:"Including <b><code>on update cascade</code></b> on the foreign key lets the database auto-update child FKs when the parent PK changes. The delete analogue is <code>on delete cascade</code>."},
+{topic:"Aggregates",q:"To list all the distinct values that appear in a column, you use:",
+opts:["COUNT","DISTINCT","HAVING","GROUP BY"],answer:1,
+exp:"The <b>DISTINCT</b> clause lists each unique value once — useful when many similar entries exist and you need to see the possible values."},
+{topic:"Aggregates",q:"The GROUP BY clause:",
+opts:["Filters rows before grouping","Sorts the result alphabetically","Increases the number of rows in the result","Returns one row per group, reducing the result set"],answer:3,
+exp:"<b>GROUP BY</b> returns <b>one row per group</b>, reducing the number of rows. It's typically paired with aggregates like SUM, AVG, MAX, MIN, COUNT."},
+{topic:"Aggregates",q:"To filter the OUTPUT of a GROUP BY (e.g., only groups with a total over 100), you use:",
+opts:["ORDER BY","HAVING","WHERE","DISTINCT"],answer:1,
+exp:"<b>HAVING</b> restricts the output of a GROUP BY. WHERE filters rows <i>before</i> grouping; HAVING filters <i>after</i> aggregation."},
+{topic:"Aggregates",q:"In MySQL's clause evaluation order, GROUP BY is evaluated:",
+opts:["After LIMIT","Before FROM and WHERE","After FROM and WHERE, before HAVING/SELECT/ORDER BY/LIMIT","After ORDER BY"],answer:2,
+exp:"MySQL evaluates GROUP BY <b>after FROM and WHERE</b> but <b>before HAVING, SELECT, DISTINCT, ORDER BY, and LIMIT</b>."},
+{topic:"Aggregates",q:"In a subquery using MIN/MAX/AVG, which part runs first?",
+opts:["Both run simultaneously","The inner query","Whichever has the index","The outer query"],answer:1,
+exp:"The <b>inner query runs first</b>; its result is then used by the outer query."},
+{topic:"Alter/Sets",q:"Why is ALTER TABLE generally preferred over dropping and recreating a table?",
+opts:["It automatically creates indexes","It is required before any INSERT","It is the only way to add a column","It may preserve the original data"],answer:3,
+exp:"<b>ALTER TABLE</b> modifies structure (rename, add/drop columns, change types, add/remove constraints) while <b>preserving the original data</b> — unlike drop-and-recreate."},
+{topic:"Alter/Sets",q:"Which SET operation does MySQL directly support?",
+opts:["DIFFERENCE (EXCEPT)","INTERSECT","DIVIDE","UNION"],answer:3,
+exp:"MySQL supports <b>UNION</b> directly. INTERSECT and DIFFERENCE must be emulated with <code>where … in (subquery)</code> and <code>where … not in (subquery)</code> respectively."},
+{topic:"Alter/Sets",q:"When you ADD a new column to an existing table, the existing rows get what in that column?",
+opts:["An empty string","Zero","The column name as text","NULL (unless a default is set)"],answer:3,
+exp:"A newly added column is filled with <b>NULL</b> for existing rows, unless you specify a DEFAULT constraint."},
+{topic:"Joins",q:"Why do we use joins despite having normalized our data?",
+opts:["To present information from multiple normalized tables as a single result, without modifying the data","To permanently merge tables back together","To delete redundant rows","To create indexes automatically"],answer:0,
+exp:"We normalize to split data up; we <b>join</b> to recombine it for queries. A join <b>presents</b> multiple tables as one result without modifying the underlying tables/data."},
+{topic:"Joins",q:"A patient (id 400) with no appointment does NOT appear in the result. This is which kind of join?",
+opts:["Left join","Outer join","Cross join","Inner join"],answer:3,
+exp:"An <b>inner join</b> includes only matching rows, so an unmatched patient is excluded. An <b>outer join</b> would include them with NULLs for the missing side."},
+{topic:"Joins",q:"To 'show all appointments for all patients, including patients with no appointment (NULL)', you need a(n):",
+opts:["Inner join","Equi-join","Outer join","Natural join"],answer:2,
+exp:"An <b>outer join</b> keeps all rows from one table even with no match in the other, filling the missing side with NULL. A left/right join chooses which table is fully preserved."},
+{topic:"Joins",q:"A natural join works only when:",
+opts:["You include the word 'inner'","Both tables have the same number of rows","The tables have foreign keys","The joining column names match (and is limited to 2 tables in MySQL)"],answer:3,
+exp:"A <b>natural join</b> auto-matches on identically-named columns. In MySQL it doesn't work across 3 tables or tables with differing column names (Oracle is more flexible)."},
+{topic:"Indexing",q:"<code>auto_increment</code> is primarily used for:",
+opts:["Surrogate (artificial) keys","Foreign keys","Natural/composite keys","Secondary keys"],answer:0,
+exp:"<b>auto_increment</b> generates <b>surrogate (artificial) keys</b> — the most common type of primary key. The value only goes up; rolling it backward is ignored."},
+{topic:"Indexing",q:"Searching record-by-record until a value is found (no index) is called a:",
+opts:["Index seek","Binary search","Full table scan","Hash lookup"],answer:2,
+exp:"Scanning every row in order is a <b>full table scan</b> (a linear search). The dangerous word in an <code>EXPLAIN</code> output is <b>ALL</b>, which signals one."},
+{topic:"Indexing",q:"An index in a database is best described as:",
+opts:["A summary structure pointing to where specific values are found","A trigger that fires on insert","A view of multiple tables","A backup copy of the table"],answer:0,
+exp:"An <b>index</b> is a summary (like a book's index) of where specific values live, often sorted to speed lookups — so you avoid scanning the whole table."},
+{topic:"Indexing",q:"Which command, placed before a query, shows how the server plans to solve it?",
+opts:["DESCRIBE","ANALYZE TABLE","SHOW INDEX","EXPLAIN"],answer:3,
+exp:"<b>EXPLAIN</b> in front of a query reveals the execution plan — letting you spot the dreaded <b>ALL</b> (full table scan) on, say, a phone-number search."},
+{topic:"Indexing",q:"Which is a genuine downside of adding indexes?",
+opts:["Insert, update, and delete operations take longer and the database grows larger","Foreign keys stop working","SELECT queries become slower","The primary key must be dropped"],answer:0,
+exp:"Indexes <b>take space</b> and slow down <b>INSERT/UPDATE/DELETE</b> because the index must also be maintained. Searching on the primary key is already fast, so it needs no extra index."},
+{topic:"Triggers",q:"A trigger is best defined as:",
+opts:["A constraint that limits values","A virtual table based on a SELECT","Procedural SQL code that runs automatically when a certain operation is performed on a table","A scheduled backup job"],answer:2,
+exp:"A <b>trigger</b> is procedural SQL that runs automatically on a table event — e.g., inserting into a price_history table whenever a medicine price changes."},
+{topic:"Triggers",q:"Which is a valid trigger timing/event in MySQL?",
+opts:["before update","after commit","before rollback","during select"],answer:0,
+exp:"Valid trigger events are <b>before/after</b> combined with <b>insert/update/delete</b> — six in total. There is no trigger on select, commit, or rollback."},
+{topic:"Triggers",q:"Inside a trigger, calling <code>SIGNAL</code> with SQLSTATE '45000' does what?",
+opts:["Rolls forward the auto_increment","Commits the transaction","Creates an index","Raises an error and terminates the triggering event"],answer:3,
+exp:"<b>SIGNAL</b> raises an error and terminates the trigger and its associated event — used, for example, to prevent an invalid update. SQLSTATE '45000' means 'unhandled user exception'."},
+{topic:"Views",q:"A view is:",
+opts:["A physical copy of a table","An index on multiple columns","A type of trigger","A virtual table based on a SELECT statement"],answer:3,
+exp:"A <b>view</b> is a <b>virtual table defined by a SELECT</b>. It can create query shortcuts and, with security settings, expose a restricted subset of columns."},
+{topic:"Views",q:"A view is generally NOT updatable if it contains:",
+opts:["Aggregate functions, DISTINCT, GROUP BY, UNION, or nested queries","A column alias","A simple projection of columns","A single table and a WHERE clause"],answer:0,
+exp:"For a view to be updatable there must be a one-to-one row relationship with the base table. <b>Aggregates, DISTINCT, GROUP BY, UNION, and nested queries</b> break that and make it non-updatable."},
+{topic:"Views",q:"In the security scenario, a view is used to:",
+opts:["Speed up inserts","Give reception staff a restricted view that hides a sensitive column (e.g., COVID history)","Encrypt the whole table","Automatically back up data"],answer:1,
+exp:"A <b>view with fewer columns</b> lets reception see name/phone while hiding a sensitive field — using views together with security settings to restrict data."},
+{topic:"Views",q:"In Oracle, which object generates sequential numbers via <code>.nextval</code> (and isn't part of standard MySQL)?",
+opts:["A trigger","A sequence","An identity","An auto_increment"],answer:1,
+exp:"Oracle uses <b>sequences</b> (<code>create sequence …; insert … customer_seq.nextval</code>). MS SQL Server uses <b>identities</b>; MySQL uses <code>auto_increment</code>."},
+{topic:"JSON",q:"JSON is built on which two main structures?",
+opts:["Name/value pairs (objects) and an ordered list of values (arrays)","Tables and rows","Documents and collections","Keys and indexes"],answer:0,
+exp:"<b>JSON</b> = a collection of <b>name/value pairs</b> (objects) plus an <b>ordered list of values</b> (arrays). It's fast for computers and easy for humans to read."},
+{topic:"JSON",q:"In MySQL JSON path notation, what does <code>$</code> represent?",
+opts:["The root of the JSON document","The first array element","A string delimiter","A wildcard for any field"],answer:0,
+exp:"In the <code>$</code> notation, <b><code>$</code> means the root</b> of the JSON document; <code>$.Age</code> grabs the Age field. Use <code>JSON_EXTRACT</code> to pull values."},
+{topic:"JSON",q:"Which function removes the surrounding quotation marks when extracting a JSON value in MySQL?",
+opts:["JSON_UNQUOTE","JSON_CLEAN","JSON_EXTRACT","JSON_VALUE"],answer:0,
+exp:"<b>JSON_UNQUOTE</b> strips the quotation marks that <code>JSON_EXTRACT</code> returns (often combined with substring functions to tidy the output)."},
+{topic:"JSON",q:"A good reason to use a JSON column instead of a new related table is:",
+opts:["For small amounts of denormalized data or records with widely varying fields","To guarantee ACID across nodes","To enforce a fixed schema","When you need full referential integrity"],answer:0,
+exp:"JSON suits <b>small denormalized data</b> (a couple of phone numbers) or records with <b>highly varied fields</b> (a football match's goals, cards, penalties) — cases where a rigid table is awkward."},
+{topic:"NoSQL/Big Data",q:"Which of the 5 V's of Big Data refers to the speed at which new data is added?",
+opts:["Volume","Variety","Velocity","Veracity"],answer:2,
+exp:"<b>Velocity</b> = the speed new data arrives (real-time analytics, streaming). Volume = quantity, Variety = structural variation, Veracity = accuracy, Value = business worth."},
+{topic:"NoSQL/Big Data",q:"Which V protects against poor decisions caused by inaccurate or unreliable data?",
+opts:["Veracity","Velocity","Volume","Value"],answer:0,
+exp:"<b>Veracity</b> = accuracy/reliability of data, guarding against decisions based on bad data. <b>Value</b> is the worth of the data to the business."},
+{topic:"NoSQL/Big Data",q:"Relational databases use ACID transactions. What does the 'I' stand for?",
+opts:["Immutable","Indexed","Isolated","Integrated"],answer:2,
+exp:"ACID = Atomic, Consistent, <b>Isolated</b> (changes invisible until the transaction completes), Durable (committed changes survive failures)."},
+{topic:"NoSQL/Big Data",q:"NoSQL databases use BASE. What does 'Eventual consistency' (the E idea) mean?",
+opts:["Changes never propagate","All nodes are always identical instantly","Consistency is permanently abandoned","A change takes time to propagate to all records but will get there eventually"],answer:3,
+exp:"BASE = Basically Available, Soft state, <b>Eventual consistency</b>: it can take time for a change to reach all records, but it will eventually be consistent."},
+{topic:"NoSQL/Big Data",q:"NoSQL databases typically scale by:",
+opts:["Removing all indexes","Forcing a fixed schema","Vertical scaling — buying one faster machine","Horizontal scaling — many low-powered machines (sharding)"],answer:3,
+exp:"NoSQL is <b>horizontally scalable</b>: add many low-powered machines (sharding). Relational DBs tend to scale <b>vertically</b> (one faster machine). NoSQL focuses on finding info over updating it."},
+{topic:"NoSQL/Big Data",q:"MongoDB is classified as which kind of NoSQL database?",
+opts:["Graph database","Column-family store","Key-value store","Document-oriented"],answer:3,
+exp:"MongoDB is a <b>document-oriented</b> NoSQL database. Each record is a key value plus a document of fields stored in a JSON-like format."},
+{topic:"Mongo Basics",q:"Match the MongoDB term to its MySQL equivalent: a MongoDB collection is like a MySQL ____.",
+opts:["column","record","table","database"],answer:2,
+exp:"In MongoDB: <b>database</b> ≈ MySQL database, <b>collection</b> ≈ MySQL <b>table</b>, <b>document</b> ≈ MySQL record/row."},
+{topic:"Mongo Basics",q:"The <code>_id</code> field in a MongoDB document:",
+opts:["Must always be a string you supply","Is the same for every document in a collection","Uniquely identifies the document and is the primary key (auto-generated if not provided)","Is optional and rarely used"],answer:2,
+exp:"Every document has an <b><code>_id</code></b> that uniquely identifies it — the collection's primary key, auto-generated (from time, machine, process ID, counter) if you don't supply one."},
+{topic:"Mongo Basics",q:"Searching by any field OTHER than <code>_id</code> (with no extra index) results in:",
+opts:["A binary search","An error","An instant lookup","A full document/collection scan"],answer:3,
+exp:"Only <code>_id</code> is fast by default. Every other search is a <b>full collection scan</b> unless you define an additional index on that field."},
+{topic:"Mongo Basics",q:"Which command creates (or switches to) a database named clinic, even if it doesn't yet exist?",
+opts:["<code>create database clinic</code>","<code>db.clinic.start()</code>","<code>use clinic</code>","<code>new database clinic</code>"],answer:2,
+exp:"<b><code>use clinic</code></b> switches to the database; it's actually created on disk only when you first create a collection (e.g., <code>db.createCollection(\"patients\")</code>)."},
+{topic:"Mongo Query",q:"Which two methods insert documents into a collection?",
+opts:["<code>insertOne()</code> and <code>insertMany()</code>","<code>add()</code> and <code>addAll()</code>","<code>create()</code> and <code>createMany()</code>","<code>push()</code> and <code>pushMany()</code>"],answer:0,
+exp:"<b><code>db.collection.insertOne()</code></b> and <b><code>insertMany()</code></b>. Inserting a duplicate <code>_id</code> throws an error; omitting <code>_id</code> auto-generates an ObjectId."},
+{topic:"Mongo Query",q:"What are the two parameters of <code>db.collection.find(&lt;query&gt;, &lt;projection&gt;)</code>?",
+opts:["A sort and a limit","A query selector and an optional projection (columns to report)","A filter and an update operation","A key and a value"],answer:1,
+exp:"<code>find()</code> takes a <b>query selector</b> first and an <b>optional projection</b> second (which fields to include in the output)."},
+{topic:"Mongo Query",q:"<code>db.car_sales.find({manufacturer:\"Ford\", type:\"Passenger\"})</code> behaves as a logical:",
+opts:["OR","XOR","NOT","AND"],answer:3,
+exp:"Listing multiple fields in one query document behaves as an <b>AND</b> — both conditions must match. The explicit form is <code>{$and:[{…},{…}]}</code>."},
+{topic:"Mongo Query",q:"Which operator is required to express an OR condition in MongoDB?",
+opts:["<code>$and</code>","<code>$eq</code>","<code>$or</code> with a list of conditions","Comma-separating the fields"],answer:2,
+exp:"OR needs the explicit <b><code>$or</code></b> operator with an array of conditions: <code>{$or:[{manufacturer:\"BMW\"},{manufacturer:\"Jeep\"}]}</code>."},
+{topic:"Mongo Query",q:"Which set of operators correctly maps to >, >=, <, <= in MongoDB?",
+opts:["<code>$g, $ge, $l, $le</code>","<code>&gt;, &gt;=, &lt;, &lt;=</code>","<code>$gt, $gte, $lt, $lte</code>","<code>$greater, $greaterEq, $less, $lessEq</code>"],answer:2,
+exp:"MongoDB uses <b><code>$gt, $gte, $lt, $lte</code></b>. Example: <code>db.car_sales.find({price:{$gt:70000}})</code>. Not-equal is <code>$ne</code>; equal is <code>$eq</code>."},
+{topic:"Mongo Query",q:"In a projection, to include the price column but hide <code>_id</code>, you write:",
+opts:["<code>{price:1, _id:0}</code>","<code>{price:true, _id:null}</code>","<code>{price:\"show\", _id:\"hide\"}</code>","<code>{include:price, exclude:_id}</code>"],answer:0,
+exp:"In a projection, <b>1 = include</b> and <b>0 = exclude</b>: <code>db.car_sales.find({}, {price:1, _id:0})</code>."},
+{topic:"Mongo Query",q:"Which counting approach is recommended (not deprecated)?",
+opts:["<code>db.car_sales.count()</code>","<code>db.car_sales.size()</code>","<code>db.car_sales.length()</code>","<code>db.car_sales.countDocuments({manufacturer:\"Toyota\"})</code>"],answer:3,
+exp:"<b><code>countDocuments({...})</code></b> (or <code>find({...}).count()</code>) is recommended. Bare <code>count()</code> is deprecated — don't rely on it."},
+{topic:"Mongo Query",q:"To sort find() results in descending order by manufacturer:",
+opts:["<code>.sort({manufacturer:-1})</code>","<code>.order({manufacturer:\"desc\"})</code>","<code>.sortDesc(manufacturer)</code>","<code>.sort({manufacturer:1})</code>"],answer:0,
+exp:"Append <b><code>.sort({manufacturer:-1})</code></b> for descending (<code>1</code> = ascending) to the end of the <code>find()</code>."},
+{topic:"Mongo Update",q:"Which update method replaces a matched document with an entirely new one?",
+opts:["<code>replaceOne()</code>","<code>updateMany()</code>","<code>updateOne()</code>","<code>$set</code>"],answer:0,
+exp:"<b><code>replaceOne()</code></b> swaps the whole document. <code>updateOne()</code> modifies one matching doc, <code>updateMany()</code> modifies all matches."},
+{topic:"Mongo Update",q:"Which operator ADDS or changes the value of a field during an update?",
+opts:["<code>$set</code>","<code>$unset</code>","<code>$mul</code>","<code>$inc</code>"],answer:0,
+exp:"<b><code>$set</code></b> adds/changes a field's value. <code>$unset</code> removes a field, <code>$inc</code> increments, <code>$mul</code> multiplies."},
+{topic:"Mongo Update",q:"What does an empty query <code>{ }</code> match in <code>deleteMany({ })</code>?",
+opts:["All documents in the collection","Only the first document","Only documents with null fields","No documents"],answer:0,
+exp:"An empty query <b>matches every document</b>, so <code>deleteMany({})</code> deletes them all. Methods are <code>deleteOne()</code> and <code>deleteMany()</code>."},
+{topic:"Mongo Update",q:"A MongoDB aggregation pipeline is:",
+opts:["A sequence of stages, each performing one operation on the documents","A single query that returns one document","A backup mechanism","A type of index"],answer:0,
+exp:"An <b>aggregation pipeline</b> is a sequence of <b>stages</b> (filter, reshape, group, calculate…), each operating on the output of the previous one. Build it up one stage at a time."},
+{topic:"Mongo Update",q:"Which four aggregation stages does the course focus on?",
+opts:["<code>$find, $sort, $limit, $skip</code>","<code>$match, $project, $group, $count</code>","<code>$set, $inc, $mul, $unset</code>","<code>$gt, $lt, $eq, $ne</code>"],answer:1,
+exp:"The course focuses on <b><code>$match</code></b> (filter), <b><code>$project</code></b> (reshape), <b><code>$group</code></b> (aggregate), and <b><code>$count</code></b>."},
+{topic:"Mongo Arrays",q:"To query a field inside an embedded object, MongoDB uses:",
+opts:["The $lookup operator only","The $embed operator","Dot notation in quotes, e.g. <code>{\"last_vitals.height\":175}</code>","A JOIN clause"],answer:2,
+exp:"Use <b>dot notation in quotation marks</b>: <code>db.patients.find({\"last_vitals.height\":175})</code>. Combine with operators like <code>{\"last_vitals.weight\":{$gt:80}}</code>."},
+{topic:"Mongo Arrays",q:"Given <code>blood_pressure:[125,82]</code>, how do you reference the SECOND element?",
+opts:["<code>blood_pressure[2]</code>","<code>blood_pressure.2</code>","<code>blood_pressure.1</code>","<code>blood_pressure.last</code>"],answer:2,
+exp:"Arrays are zero-indexed, so <b><code>\"last_vitals.blood_pressure.1\"</code></b> refers to the second element (value 82); <code>.0</code> would be the first."},
+{topic:"Mongo Arrays",q:"Which operator searches an array of embedded objects (e.g., find a visit where doctor = 'Taylor')?",
+opts:["<code>$in</code>","<code>$elemMatch</code>","<code>$set</code>","<code>$group</code>"],answer:1,
+exp:"<b><code>$elemMatch</code></b> matches array elements against criteria — e.g., a <code>visits</code> array element whose <code>doctor</code> field equals 'Taylor'."},
+{topic:"Mongo Arrays",q:"The aggregation method that splits each array element into its own separate document (producing something table-like) is:",
+opts:["<code>$unwind</code>","<code>$explode</code>","<code>$flatten</code>","<code>$split</code>"],answer:0,
+exp:"<b><code>$unwind</code></b> deconstructs an array so each element becomes its own document — handy when processing array details in a pipeline."},
+{topic:"Mongo Arrays",q:"Updating a field inside ALL embedded objects of an array (e.g., every visit for Sarah) typically requires:",
+opts:["Deleting and reinserting the document","The all-positional <code>$[]</code> operator / updating across all matching array elements","A single positional match that fails when multiple elements exist","updateMany with an empty filter only"],answer:1,
+exp:"When a document has multiple array elements, a single positional update can error; you update <b>all matching array elements</b> (the all-positional approach) so every visit gets changed."},
+{topic:"Mongo Design",q:"MongoDB's General Rule 1 for schema design is:",
+opts:["Always normalize fully","Favor embedding unless there is a compelling reason not to","Store everything in one document","Always reference, never embed"],answer:1,
+exp:"<b>Rule 1: Favor embedding</b> unless there's a compelling reason not to — e.g., a blog post with a few comments that are usually read together."},
+{topic:"Mongo Design",q:"For 'one-to-squillions' (an extremely large number of children), the recommended approach is:",
+opts:["Embed all children in the parent","Use a single giant document","Put a reference to the PARENT (e.g. patient_id) in each CHILD document","Store an array of references in the parent"],answer:2,
+exp:"For <b>one-to-squillions</b>, emulate SQL: put a <b>reference to the parent</b> in each child document (so each child stands alone), rather than a huge array in the parent."},
+{topic:"Mongo Design",q:"What is MongoDB's current maximum document size?",
+opts:["Unlimited","16 MB","1 MB","256 MB"],answer:1,
+exp:"A MongoDB document is limited to <b>16 MB</b>, to keep a single document from consuming too much RAM/bandwidth during cluster synchronization. This is why high-cardinality arrays shouldn't grow unbounded."},
+{topic:"Mongo Design",q:"Per Rule 4, if the 'many' side has more than a few thousand documents, you should NOT:",
+opts:["Use $unwind","Use a reference to the parent","Use an array of ObjectID references (high-cardinality arrays)","Create an index"],answer:2,
+exp:"<b>Rule 4</b>: arrays shouldn't grow without bound. More than a couple hundred → don't embed; more than a few thousand → don't even use an <b>array of ObjectID references</b>."},
+{topic:"Mongo Design",q:"A key advantage of EMBEDDING (vs referencing) is:",
+opts:["All relevant info in a single query, and atomic operations","Avoiding the 16MB limit","Reduced data duplication","Smaller documents"],answer:0,
+exp:"<b>Embedding</b> gives all related info in <b>one query</b> and supports <b>atomic operations</b>. Downsides: overhead if you don't need it all, plus the 16MB limit. Referencing reduces duplication but may need multiple queries."},
+{topic:"Mongo Index",q:"Which index type would you create for a field that may contain an array of values?",
+opts:["Multikey","Geospatial","Single field","Compound"],answer:0,
+exp:"MongoDB supports single-field, compound, <b>multikey</b> (for array fields), geospatial, and text indexes. Multikey indexes each element of an array."},
+{topic:"Mongo Index",q:"Which index option guarantees a field's value appears only once across the collection?",
+opts:["<code>name</code>","<code>expireAfterSeconds</code>","<code>sparse</code>","<code>unique</code>"],answer:3,
+exp:"The <b><code>unique</code></b> option enforces that each value appears once. <code>name</code> labels the index; <code>expireAfterSeconds</code> makes documents auto-vanish (TTL)."},
+{topic:"Mongo Index",q:"Which index option makes documents automatically disappear after a set time?",
+opts:["<code>name</code>","<code>multikey</code>","<code>unique</code>","<code>expireAfterSeconds</code>"],answer:3,
+exp:"<b><code>expireAfterSeconds</code></b> creates a TTL index — documents vanish after the specified number of seconds."}
+];
+</script>
+<script>
+/* ===========================================================
+   Quiz engine: study/exam modes, topic filter, visual feedback
+   =========================================================== */
+(function(){
+  const LETTERS = ["A","B","C","D"];
+  let mode = "study";              // "study" | "exam"
+  let activeTopics = new Set();    // empty = all
+  let order = [];                  // indices into QUESTIONS for this run
+  let cur = 0;
+  let answers = {};                // qIndex -> chosen option index
+  const $ = sel => document.querySelector(sel);
+
+  // ---- Topic chips ----
+  const allTopics = [...new Set(QUESTIONS.map(q=>q.topic))];
+  const topicrow = $("#topicrow");
+  function renderTopics(){
+    topicrow.innerHTML = "";
+    const allChip = chip("All topics", activeTopics.size===0);
+    allChip.onclick = ()=>{ activeTopics.clear(); rebuild(); };
+    topicrow.appendChild(allChip);
+    allTopics.forEach(t=>{
+      const c = chip(t, activeTopics.has(t));
+      c.onclick = ()=>{
+        if(activeTopics.has(t)) activeTopics.delete(t); else activeTopics.add(t);
+        rebuild();
+      };
+      topicrow.appendChild(c);
+    });
+  }
+  function chip(label, on){
+    const el = document.createElement("div");
+    el.className = "chip" + (on?" on":"");
+    el.textContent = label;
+    return el;
+  }
+
+  // ---- Mode buttons ----
+  document.querySelectorAll(".modebtn").forEach(b=>{
+    b.onclick = ()=>{
+      document.querySelectorAll(".modebtn").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      mode = b.dataset.mode;
+      rebuild();
+    };
+  });
+
+  // ---- Build / rebuild the run ----
+  function rebuild(){
+    const pool = QUESTIONS
+      .map((q,i)=>({q,i}))
+      .filter(o=> activeTopics.size===0 || activeTopics.has(o.q.topic));
+    order = shuffle(pool.map(o=>o.i));
+    cur = 0; answers = {};
+    renderTopics();
+    render();
+  }
+
+  function shuffle(a){
+    a = a.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  // ---- Progress ----
+  function updateProgress(){
+    const total = order.length;
+    const done = Object.keys(answers).length;
+    $("#counter").textContent = `Q ${Math.min(cur+1,total)} / ${total}`;
+    $("#barfill").style.width = total? (done/total*100)+"%" : "0%";
+    if(mode==="study"){
+      const correct = order.filter(qi=>answers[qi]!==undefined && answers[qi]===QUESTIONS[qi].answer).length;
+      $("#scorepill").textContent = done? `${correct}/${done} correct` : "";
+    } else {
+      $("#scorepill").textContent = done? `${done} answered` : "";
+    }
+  }
+
+  // ---- Render current question ----
+  function render(){
+    updateProgress();
+    if(cur >= order.length){ return renderResults(); }
+    const qi = order[cur];
+    const Q = QUESTIONS[qi];
+    const chosen = answers[qi];
+    const locked = chosen!==undefined && mode==="study";
+
+    const area = $("#quizarea");
+    area.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const optsHTML = Q.opts.map((o,idx)=>{
+      let cls = "opt";
+      let mark = "";
+      if(mode==="study" && chosen!==undefined){
+        if(idx===Q.answer){ cls+=" correct"; mark="<span class='mark'>✓</span>"; }
+        else if(idx===chosen){ cls+=" wrong"; mark="<span class='mark'>✗</span>"; }
+        else { cls+=" dim"; }
+      } else if(mode==="exam" && chosen===idx){
+        cls+=" correct"; // in exam mode just show selection (amber-ish via green-soft); we override below
+      }
+      return `<button class="${cls}" data-idx="${idx}" ${locked?"disabled":""}>
+        <span class="key">${LETTERS[idx]}</span>
+        <span>${o}</span>${mark}
+      </button>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div class="qhead">
+        <span class="qnum">QUESTION ${cur+1}</span>
+        <span class="qtag">${Q.topic}</span>
+      </div>
+      <p class="qtext">${Q.q}</p>
+      <div class="opts">${optsHTML}</div>
+      <div class="explain ${(mode==='study'&&chosen!==undefined)?'show':''}" id="explain">
+        <b>${chosen!==undefined && chosen===Q.answer ? 'Correct.' : 'Explanation.'}</b> ${Q.exp}
+      </div>
+      <div class="nav">
+        <button class="btn" id="prev" ${cur===0?'disabled':''}>← Previous</button>
+        <button class="btn primary" id="next">${cur===order.length-1?'Finish':'Next →'}</button>
+      </div>
+    `;
+    area.appendChild(card);
+
+    // exam-mode selection styling (use amber instead of green)
+    if(mode==="exam" && chosen!==undefined){
+      const sel = card.querySelector(`.opt[data-idx="${chosen}"]`);
+      if(sel){
+        sel.style.borderColor = "var(--amber)";
+        sel.style.background = "var(--amber-soft)";
+        sel.querySelector(".key").style.background = "var(--amber)";
+        sel.querySelector(".key").style.color = "#1a1300";
+      }
+    }
+
+    card.querySelectorAll(".opt").forEach(btn=>{
+      btn.onclick = ()=>{
+        const idx = +btn.dataset.idx;
+        answers[qi] = idx;
+        if(mode==="study"){ render(); }      // lock & reveal
+        else { render(); }                    // exam: just mark selection, allow change
+      };
+    });
+    $("#prev").onclick = ()=>{ if(cur>0){cur--; render();} };
+    $("#next").onclick = ()=>{
+      if(mode==="exam" && answers[qi]===undefined){
+        // gentle nudge: require an answer before moving on in exam mode
+        $("#next").textContent = "Pick an answer first";
+        setTimeout(()=>{ $("#next").textContent = cur===order.length-1?'Finish':'Next →'; },1100);
+        return;
+      }
+      cur++; render();
+    };
+  }
+
+  // ---- Results ----
+  function renderResults(){
+    const total = order.length;
+    let correct = 0;
+    const byTopic = {};
+    order.forEach(qi=>{
+      const Q = QUESTIONS[qi];
+      const ok = answers[qi]===Q.answer;
+      if(ok) correct++;
+      byTopic[Q.topic] = byTopic[Q.topic] || {c:0,t:0};
+      byTopic[Q.topic].t++;
+      if(ok) byTopic[Q.topic].c++;
+    });
+    const pct = total? Math.round(correct/total*100) : 0;
+    const msg = pct>=85?"Exam-ready. Lock it in.":
+                pct>=70?"Solid — tighten the weak topics below.":
+                pct>=50?"Getting there. Review the red rows, then re-run.":
+                "Worth another pass — focus on the lowest topics first.";
+
+    const rows = Object.entries(byTopic).sort((a,b)=>(a[1].c/a[1].t)-(b[1].c/b[1].t)).map(([t,o])=>{
+      const p = Math.round(o.c/o.t*100);
+      const col = p>=70?'var(--green)':p>=50?'var(--amber)':'var(--red)';
+      return `<div class="brow">
+        <span class="bname">${t}</span>
+        <span class="bmini"><i style="width:${p}%;background:${col}"></i></span>
+        <span class="bscore" style="color:${col}">${o.c}/${o.t}</span>
+      </div>`;
+    }).join("");
+
+    $("#quizarea").innerHTML = `
+      <div class="card results">
+        <p class="big"><span class="pct">${pct}%</span></p>
+        <p style="font-size:18px;color:var(--text);margin:6px 0 2px">${correct} of ${total} correct</p>
+        <p>${msg}</p>
+        <div class="breakdown">${rows}</div>
+        <div class="nav" style="justify-content:center;margin-top:26px">
+          <button class="btn primary" id="again">Restart this set</button>
+          <button class="btn" id="review">Review answers</button>
+        </div>
+      </div>`;
+    $("#again").onclick = ()=>{ rebuild(); };
+    $("#review").onclick = ()=>{ mode="study"; document.querySelectorAll(".modebtn").forEach(x=>x.classList.toggle("active",x.dataset.mode==="study")); cur=0; render(); };
+    $("#counter").textContent = `Done · ${total} questions`;
+    $("#barfill").style.width = "100%";
+    $("#scorepill").textContent = `${pct}%`;
+  }
+
+  // ---- Footer ----
+  $("#foot").textContent = `${QUESTIONS.length} questions · ${allTopics.length} topics · shuffled order & answer positions`;
+
+  // ---- Go ----
+  renderTopics();
+  rebuild();
+})();
+
+</script>
+</body>
+</html>

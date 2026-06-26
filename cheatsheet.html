@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL & MongoDB — Code Cheat Sheet</title>
+<style>
+  :root{
+    --ink:#0d1016;--panel:#151922;--panel2:#1c2230;--line:#2a3140;
+    --text:#e7ebf3;--muted:#8a93a6;--amber:#F2A40F;--green:#3fbf7f;--blue:#6fb0ff;
+    --mongo:#4faa5e;--pink:#ff9ecb;--mono:'Courier New',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--text);
+    font-family:Calibri,'Segoe UI',system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 90px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin:0 0 8px}
+  h1{font-family:Cambria,Georgia,serif;font-size:34px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 4px}
+  .back{color:var(--amber);text-decoration:none;font-size:14px;border-bottom:1px dotted var(--amber)}
+
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+  nav.toc a{font-family:var(--mono);font-size:12.5px;color:var(--muted);text-decoration:none;
+    border:1px solid var(--line);padding:5px 10px;border-radius:999px;transition:.15s}
+  nav.toc a:hover{color:var(--amber);border-color:var(--amber)}
+
+  section{margin:0 0 38px}
+  h2{font-family:Cambria,Georgia,serif;font-size:24px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  h2 .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .sql h2 .dot{background:var(--amber)}
+  .mongo h2 .dot{background:var(--mongo)}
+  h2 .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-left:auto}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--text)}
+  p.note{color:var(--muted);font-size:14px;margin:6px 0 0}
+
+  pre{font-family:var(--mono);background:#0a0d13;border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0;color:#cdd8ef}
+  .sql pre{border-left:3px solid var(--amber)}
+  .mongo pre{border-left:3px solid var(--mongo)}
+  .c{color:#5d6b85;font-style:italic}      /* comment */
+  .k{color:#ff9d6a}                          /* keyword */
+  .s{color:#8ee0a1}                          /* string */
+  .o{color:#7fd3ff}                          /* operator/function */
+  .n{color:#f6c177}                          /* number */
+
+  table.tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  table.tbl th,table.tbl td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  table.tbl th{background:var(--panel2);color:var(--amber);font-family:var(--mono);font-size:12px;letter-spacing:.05em}
+  table.tbl td code{font-family:var(--mono);color:#ffd98a;background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:13px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:680px){.twocol{grid-template-columns:1fr}}
+  footer{color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center;margin-top:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Database Systems · Final Review</p>
+  <h1>Code Cheat Sheet</h1>
+  <p class="sub">Every SQL and MongoDB command from the course, with the syntax patterns you'll be tested on.</p>
+  <a class="back" href="db_final_quiz.html">← Back to the practice quiz</a>
+
+  <nav class="toc">
+    <a href="#ddl">DDL & Constraints</a>
+    <a href="#dml">Insert / Select / Where</a>
+    <a href="#update">Update / Delete</a>
+    <a href="#agg">Aggregates & Grouping</a>
+    <a href="#alter">Alter / Sets</a>
+    <a href="#joins">Joins</a>
+    <a href="#index">Auto-inc / Indexes</a>
+    <a href="#trig">Triggers / Views</a>
+    <a href="#json">JSON in MySQL</a>
+    <a href="#mongo-base">Mongo Basics</a>
+    <a href="#mongo-find">Find / Query</a>
+    <a href="#mongo-upd">Update / Delete</a>
+    <a href="#mongo-agg">Aggregation</a>
+    <a href="#mongo-arr">Arrays / Embedded</a>
+    <a href="#mongo-idx">Mongo Indexes</a>
+  </nav>
+
+  <!-- ================= SQL ================= -->
+  <section class="sql" id="ddl">
+    <h2><span class="dot"></span>DDL &amp; Constraints<span class="lbl">MySQL</span></h2>
+    <pre><span class="k">CREATE TABLE</span> patient (
+    pid        <span class="o">INT</span> <span class="k">AUTO_INCREMENT</span>,
+    qid        <span class="o">CHAR</span>(<span class="n">11</span>) <span class="k">NOT NULL UNIQUE</span>,
+    f_name     <span class="o">VARCHAR</span>(<span class="n">50</span>) <span class="k">NOT NULL</span>,
+    temp       <span class="o">DECIMAL</span>(<span class="n">4</span>,<span class="n">1</span>) <span class="k">DEFAULT</span> <span class="n">37.0</span>,
+    city       <span class="o">VARCHAR</span>(<span class="n">30</span>),
+    <span class="k">PRIMARY KEY</span> (pid),
+    <span class="k">CONSTRAINT</span> chk_temp <span class="k">CHECK</span> (temp <span class="k">BETWEEN</span> <span class="n">30</span> <span class="k">AND</span> <span class="n">50</span>)
+);
+
+<span class="c">-- foreign key (named, so you can ALTER it later)</span>
+<span class="k">CREATE TABLE</span> appointment (
+    aid    <span class="o">INT</span> <span class="k">AUTO_INCREMENT PRIMARY KEY</span>,
+    pid    <span class="o">INT</span>,
+    <span class="k">CONSTRAINT</span> fk_pat <span class="k">FOREIGN KEY</span> (pid) <span class="k">REFERENCES</span> patient(pid)
+        <span class="k">ON UPDATE CASCADE ON DELETE</span> <span class="k">RESTRICT</span>
+);
+
+<span class="k">DROP TABLE</span> appointment;  <span class="c">-- must drop child before parent</span></pre>
+    <table class="tbl">
+      <tr><th>Constraint</th><th>Purpose</th></tr>
+      <tr><td><code>NOT NULL</code></td><td>Column must always have a value</td></tr>
+      <tr><td><code>UNIQUE</code></td><td>No duplicate values allowed</td></tr>
+      <tr><td><code>DEFAULT</code></td><td>Value used when none supplied</td></tr>
+      <tr><td><code>CHECK</code></td><td>Validates value on every insert/modify (=, !=, &lt;, &gt;, BETWEEN…)</td></tr>
+      <tr><td><code>PRIMARY KEY</code></td><td>Unique row identifier</td></tr>
+      <tr><td><code>FOREIGN KEY</code></td><td>Matches a primary key in a related table</td></tr>
+    </table>
+    <p class="note"><b>Types:</b> <code>int</code>, <code>decimal</code>, <code>char(n)</code> (fixed), <code>varchar(n)</code> (n ≤ 65535), <code>text</code> (stored off-row, ~9–12 bytes toward the row limit), <code>date</code>, <code>datetime</code>, <code>BLOB</code>.</p>
+  </section>
+
+  <section class="sql" id="dml">
+    <h2><span class="dot"></span>Insert · Select · Where<span class="lbl">DML</span></h2>
+    <pre><span class="c">-- structure of a table</span>
+<span class="k">DESCRIBE</span> patient;   <span class="c">-- or DESC patient;</span>
+
+<span class="c">-- insert (MySQL allows multiple rows at once)</span>
+<span class="k">INSERT INTO</span> patient (qid, f_name, city) <span class="k">VALUES</span>
+    (<span class="s">'2991240'</span>, <span class="s">'Ali'</span>, <span class="s">'Doha'</span>),
+    (<span class="s">'3023001'</span>, <span class="s">'Iman'</span>, <span class="s">'Lusail'</span>);
+<span class="c">-- omitted columns => NULL (unless DEFAULT); cannot omit NOT NULL cols</span>
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> medicine;                 <span class="c">-- all columns (PROJECT = pick cols)</span>
+<span class="k">SELECT</span> f_name, city <span class="k">FROM</span> patient;        <span class="c">-- projection</span>
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> student
+<span class="k">WHERE</span> name = <span class="s">'Test'</span> <span class="k">AND</span> gpa &lt; <span class="n">3</span>;        <span class="c">-- AND / OR / NOT</span></pre>
+    <table class="tbl">
+      <tr><th>Operator</th><th>Example</th></tr>
+      <tr><td><code>BETWEEN</code></td><td><code>age BETWEEN 4 AND 10</code> (inclusive)</td></tr>
+      <tr><td><code>IS NULL</code> / <code>IS NOT NULL</code></td><td><code>WHERE city IS NULL</code> — never <code>= null</code></td></tr>
+      <tr><td><code>IN</code></td><td><code>WHERE id IN (1234,1235,2222)</code></td></tr>
+      <tr><td><code>LIKE 'm%'</code></td><td>starts with m</td></tr>
+      <tr><td><code>LIKE '%m'</code></td><td>ends with m</td></tr>
+      <tr><td><code>LIKE '%m%'</code></td><td>contains m</td></tr>
+    </table>
+    <p class="note"><b>TCL:</b> MySQL is autocommit by default. <code>START TRANSACTION;</code> → <code>COMMIT;</code> (make visible) or <code>ROLLBACK;</code> (undo). A lost connection = rollback.</p>
+  </section>
+
+  <section class="sql" id="update">
+    <h2><span class="dot"></span>Update · Delete · Alias · Order<span class="lbl">DML</span></h2>
+    <pre><span class="k">UPDATE</span> medicine <span class="k">SET</span> price = <span class="n">12.5</span>, stock = <span class="n">100</span>
+<span class="k">WHERE</span> med_id = <span class="n">7</span>;        <span class="c">-- ⚠ wrong/missing WHERE hits every row</span>
+
+<span class="k">DELETE FROM</span> patient <span class="k">WHERE</span> pid = <span class="n">400</span>;   <span class="c">-- ⚠ same danger</span>
+
+<span class="c">-- column alias (handy for calculations)</span>
+<span class="k">SELECT</span> price * <span class="n">1.05</span> <span class="k">AS</span> price_with_tax <span class="k">FROM</span> medicine;
+
+<span class="c">-- ordering: ASC default, must come AFTER where</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> medicine
+<span class="k">WHERE</span> price &gt; <span class="n">5</span>
+<span class="k">ORDER BY</span> price <span class="k">DESC</span>, name <span class="k">ASC</span>;</pre>
+  </section>
+
+  <section class="sql" id="agg">
+    <h2><span class="dot"></span>Aggregates &amp; Grouping<span class="lbl">DML</span></h2>
+    <pre><span class="k">SELECT DISTINCT</span> size <span class="k">FROM</span> product;          <span class="c">-- unique values</span>
+
+<span class="k">SELECT</span> <span class="o">COUNT</span>(*), <span class="o">MIN</span>(price), <span class="o">MAX</span>(price),
+       <span class="o">AVG</span>(price), <span class="o">SUM</span>(price) <span class="k">AS</span> total
+<span class="k">FROM</span> product;
+
+<span class="c">-- subquery: inner runs first</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> product
+<span class="k">WHERE</span> price = (<span class="k">SELECT</span> <span class="o">MAX</span>(price) <span class="k">FROM</span> product);
+
+<span class="c">-- GROUP BY: one row per group; HAVING filters the groups</span>
+<span class="k">SELECT</span> size, <span class="o">COUNT</span>(*) <span class="k">AS</span> n
+<span class="k">FROM</span> product
+<span class="k">WHERE</span> name <span class="k">LIKE</span> <span class="s">'Ajax%'</span>
+<span class="k">GROUP BY</span> size
+<span class="k">HAVING</span> <span class="o">COUNT</span>(*) &gt; <span class="n">2</span>;</pre>
+    <p class="note"><b>Clause order:</b> FROM → WHERE → <b>GROUP BY</b> → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT.</p>
+  </section>
+
+  <section class="sql" id="alter">
+    <h2><span class="dot"></span>Alter Table &amp; Set Operations<span class="lbl">DDL</span></h2>
+    <div class="twocol">
+    <pre><span class="c">-- rename / change type</span>
+<span class="k">ALTER TABLE</span> t
+  <span class="k">CHANGE</span> old_name new_name <span class="o">VARCHAR</span>(<span class="n">80</span>);
+
+<span class="c">-- add / drop columns</span>
+<span class="k">ALTER TABLE</span> t <span class="k">ADD COLUMN</span> notes <span class="o">TEXT</span>;
+<span class="k">ALTER TABLE</span> t <span class="k">ADD COLUMN</span> tag <span class="o">VARCHAR</span>(<span class="n">10</span>)
+  <span class="k">AFTER</span> name;
+<span class="k">ALTER TABLE</span> t <span class="k">DROP COLUMN</span> notes;
+
+<span class="c">-- constraints</span>
+<span class="k">ALTER TABLE</span> t <span class="k">ADD CONSTRAINT</span>
+  pk_t <span class="k">PRIMARY KEY</span> (id);
+<span class="k">ALTER TABLE</span> t <span class="k">DROP</span> <span class="k">CONSTRAINT</span> fk_name;
+<span class="k">ALTER TABLE</span> t <span class="k">DROP PRIMARY KEY</span>;</pre>
+    <pre><span class="c">-- UNION (only set op MySQL supports)</span>
+<span class="k">SELECT</span> name <span class="k">FROM</span> patient
+<span class="k">UNION</span>
+<span class="k">SELECT</span> name <span class="k">FROM</span> doctor;
+
+<span class="c">-- INTERSECT (emulated)</span>
+<span class="k">SELECT</span> name <span class="k">FROM</span> patient
+<span class="k">WHERE</span> name <span class="k">IN</span>
+  (<span class="k">SELECT</span> name <span class="k">FROM</span> doctor);
+
+<span class="c">-- DIFFERENCE (emulated)</span>
+<span class="k">SELECT</span> name <span class="k">FROM</span> doctor
+<span class="k">WHERE</span> name <span class="k">NOT IN</span>
+  (<span class="k">SELECT</span> name <span class="k">FROM</span> patient);</pre>
+    </div>
+  </section>
+
+  <section class="sql" id="joins">
+    <h2><span class="dot"></span>Joins<span class="lbl">the big one</span></h2>
+    <pre><span class="c">-- INNER JOIN: only matching PK/FK rows (word "inner" usually dropped)</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> appointment a
+<span class="k">JOIN</span> patient p <span class="k">ON</span> a.pid = p.pid;
+
+<span class="c">-- old comma style</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> appointment, patient
+<span class="k">WHERE</span> appointment.pid = patient.pid;
+
+<span class="c">-- NATURAL JOIN: auto-match same-named cols (2 tables only in MySQL)</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> appointment <span class="k">NATURAL JOIN</span> patient;
+
+<span class="c">-- LEFT (OUTER) JOIN: keep ALL left rows; unmatched right = NULL</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> patient p
+<span class="k">LEFT JOIN</span> appointment a <span class="k">ON</span> p.pid = a.pid;
+
+<span class="c">-- multiple tables + aliases (who is doctor vs patient?)</span>
+<span class="k">SELECT</span> p.f_name <span class="k">AS</span> patient, d.f_name <span class="k">AS</span> doctor
+<span class="k">FROM</span> appointment a
+<span class="k">JOIN</span> patient p <span class="k">ON</span> a.pid = p.pid
+<span class="k">JOIN</span> doctor  d <span class="k">ON</span> a.did = d.did;</pre>
+    <p class="note">We normalize to split data apart, then <b>join</b> to recombine it for queries — without modifying the tables. Always join on the primary/foreign key.</p>
+  </section>
+
+  <section class="sql" id="index">
+    <h2><span class="dot"></span>Auto-Increment · Indexes · Explain<span class="lbl">performance</span></h2>
+    <pre><span class="c">-- surrogate keys</span>
+<span class="k">ALTER TABLE</span> book <span class="k">AUTO_INCREMENT</span> = <span class="n">1002</span>;
+<span class="c">-- only 1 AI per table; value only goes up; rollback ignored</span>
+
+<span class="c">-- diagnose: ALL = full table scan = bad</span>
+<span class="k">EXPLAIN SELECT</span> * <span class="k">FROM</span> patient <span class="k">WHERE</span> phone = <span class="s">'55563'</span>;
+
+<span class="c">-- fix with an index</span>
+<span class="k">CREATE INDEX</span> idx_phone <span class="k">ON</span> patient(phone);</pre>
+    <p class="note"><b>Index = a summary of where values live</b> (like a book's index). Trade-off: takes space, and INSERT/UPDATE/DELETE get slower because the index must update. No index needed for primary-key searches (already fast).</p>
+  </section>
+
+  <section class="sql" id="trig">
+    <h2><span class="dot"></span>Triggers · Views · Sequences<span class="lbl">procedural</span></h2>
+    <pre><span class="c">-- TRIGGER: procedural SQL on a table event</span>
+<span class="c">-- events: before/after  ×  insert/update/delete  (6 total)</span>
+<span class="k">CREATE TRIGGER</span> log_price <span class="k">AFTER UPDATE</span> <span class="k">ON</span> medicine
+<span class="k">FOR EACH ROW</span>
+  <span class="k">INSERT INTO</span> price_history(med_id, old_price, new_price)
+  <span class="k">VALUES</span> (<span class="o">OLD</span>.med_id, <span class="o">OLD</span>.price, <span class="o">NEW</span>.price);
+
+<span class="c">-- prevent an update by raising an error</span>
+<span class="k">SIGNAL SQLSTATE</span> <span class="s">'45000'</span>
+  <span class="k">SET</span> MESSAGE_TEXT = <span class="s">'Update not allowed'</span>;
+
+<span class="c">-- VIEW: a virtual table from a SELECT</span>
+<span class="k">CREATE VIEW</span> reception_view <span class="k">AS</span>
+  <span class="k">SELECT</span> f_name, phone <span class="k">FROM</span> patient;   <span class="c">-- hides sensitive cols</span>
+<span class="c">-- NON-updatable if it has: aggregates, DISTINCT, GROUP BY, UNION, nested queries</span>
+
+<span class="c">-- Oracle sequence / SQL-Server identity (not MySQL)</span>
+<span class="k">CREATE SEQUENCE</span> customer_seq <span class="k">START WITH</span> <span class="n">1000</span>;     <span class="c">-- Oracle: .NEXTVAL</span></pre>
+  </section>
+
+  <section class="sql" id="json">
+    <h2><span class="dot"></span>JSON in MySQL<span class="lbl">bridge to NoSQL</span></h2>
+    <pre><span class="k">CREATE TABLE</span> people (id <span class="o">INT</span>, data <span class="o">JSON</span>);
+<span class="k">INSERT INTO</span> people <span class="k">VALUES</span>
+  (<span class="n">1</span>, <span class="s">'{"name":"Ali","Age":30}'</span>);
+
+<span class="c">-- $ = root of the document; $.Age grabs Age</span>
+<span class="k">SELECT</span> <span class="o">JSON_EXTRACT</span>(data, <span class="s">'$.Age'</span>) <span class="k">FROM</span> people;
+<span class="k">SELECT</span> <span class="o">JSON_UNQUOTE</span>(<span class="o">JSON_EXTRACT</span>(data, <span class="s">'$.name'</span>)) <span class="k">FROM</span> people;
+<span class="c">-- rows whose object lacks the attribute are ignored</span></pre>
+    <p class="note">Use JSON for small denormalized data (a couple of phone numbers) or records with widely varying fields. JSON = name/value pairs (objects) + ordered lists (arrays).</p>
+  </section>
+
+  <!-- ================= MongoDB ================= -->
+  <section class="mongo" id="mongo-base">
+    <h2><span class="dot"></span>MongoDB Basics<span class="lbl">document DB</span></h2>
+    <table class="tbl">
+      <tr><th>MongoDB</th><th>MySQL equivalent</th></tr>
+      <tr><td><code>database</code></td><td>database</td></tr>
+      <tr><td><code>collection</code></td><td>table</td></tr>
+      <tr><td><code>document</code></td><td>record / row</td></tr>
+    </table>
+    <pre><span class="o">use</span> clinic              <span class="c">// switch/create db (created on first collection)</span>
+db.<span class="o">createCollection</span>(<span class="s">"patients"</span>)
+
+<span class="c">// every doc has _id (PK). Auto-generated from time+machine+pid+counter.</span>
+<span class="c">// Only _id is fast by default — everything else is a full scan w/o an index.</span></pre>
+    <p class="note">Value types: String, Integer (no quotes), Boolean (<code>true/false</code>), Arrays <code>[ ]</code>, Objects <code>{ }</code>, Null, Date.</p>
+  </section>
+
+  <section class="mongo" id="mongo-find">
+    <h2><span class="dot"></span>Insert · Find · Query<span class="lbl">CRUD</span></h2>
+    <pre>db.car_sales.<span class="o">insertOne</span>( {manufacturer:<span class="s">"BMW"</span>, price:<span class="n">26000</span>} )
+db.car_sales.<span class="o">insertMany</span>( [ {...}, {...} ] )   <span class="c">// dup _id => error</span>
+
+<span class="c">// find( query , projection )</span>
+db.car_sales.<span class="o">find</span>( {manufacturer:<span class="s">"BMW"</span>} )
+db.car_sales.<span class="o">find</span>( {manufacturer:<span class="s">"Ford"</span>, type:<span class="s">"Passenger"</span>} )  <span class="c">// implicit AND</span>
+db.car_sales.<span class="o">find</span>( {<span class="o">$and</span>:[ {manufacturer:<span class="s">"Ford"</span>}, {type:<span class="s">"Passenger"</span>} ]} )
+db.car_sales.<span class="o">find</span>( {<span class="o">$or</span>: [ {manufacturer:<span class="s">"BMW"</span>}, {manufacturer:<span class="s">"Jeep"</span>} ]} )
+
+db.car_sales.<span class="o">find</span>( {type:{<span class="o">$eq</span>:<span class="s">"Car"</span>}} )      <span class="c">// =</span>
+db.car_sales.<span class="o">find</span>( {type:{<span class="o">$ne</span>:<span class="s">"Car"</span>}} )      <span class="c">// ≠</span>
+db.car_sales.<span class="o">find</span>( {price:{<span class="o">$gt</span>:<span class="n">70000</span>}} )    <span class="c">// $gt $gte $lt $lte</span>
+
+<span class="c">// projection: 1 = show, 0 = hide</span>
+db.car_sales.<span class="o">find</span>( {}, {price:<span class="n">1</span>, _id:<span class="n">0</span>} )
+
+<span class="c">// count + sort</span>
+db.car_sales.<span class="o">countDocuments</span>( {manufacturer:<span class="s">"Toyota"</span>} )   <span class="c">// preferred</span>
+db.car_sales.<span class="o">find</span>().<span class="o">sort</span>( {manufacturer:<span class="n">1</span>} )    <span class="c">// 1=asc, -1=desc</span></pre>
+  </section>
+
+  <section class="mongo" id="mongo-upd">
+    <h2><span class="dot"></span>Update · Delete<span class="lbl">CRUD</span></h2>
+    <pre><span class="c">// updateOne / updateMany / replaceOne — filter first, operation second</span>
+db.car_sales.<span class="o">updateOne</span>(
+  {manufacturer:<span class="s">"Volvo"</span>},
+  {<span class="o">$set</span>:{type:<span class="s">"Passenger"</span>}}
+)
+db.car_sales.<span class="o">updateMany</span>( {type:<span class="s">"Car"</span>}, {<span class="o">$inc</span>:{price:<span class="n">500</span>}} )
+
+db.patients.<span class="o">deleteOne</span>( {_id:<span class="n">5</span>} )
+db.patients.<span class="o">deleteMany</span>( {} )      <span class="c">// {} matches ALL documents</span></pre>
+    <table class="tbl">
+      <tr><th>Operator</th><th>Effect</th></tr>
+      <tr><td><code>$set</code></td><td>Add or change a field's value</td></tr>
+      <tr><td><code>$unset</code></td><td>Remove a field</td></tr>
+      <tr><td><code>$inc</code></td><td>Increment a numeric field</td></tr>
+      <tr><td><code>$mul</code></td><td>Multiply a numeric field</td></tr>
+    </table>
+  </section>
+
+  <section class="mongo" id="mongo-agg">
+    <h2><span class="dot"></span>Aggregation Pipeline<span class="lbl">stages</span></h2>
+    <pre><span class="c">// a pipeline = ordered list of stages; build it up one stage at a time</span>
+db.car_sales.<span class="o">aggregate</span>([
+  {<span class="o">$match</span>:  {manufacturer:<span class="s">"Volvo"</span>}},           <span class="c">// filter</span>
+  {<span class="o">$group</span>:  {_id:<span class="s">"$manufacturer"</span>, total:{<span class="o">$sum</span>:<span class="s">"$price"</span>}}}  <span class="c">// aggregate</span>
+])
+
+<span class="c">// sum per manufacturer, keep totals < 10000, then sort (3 stages)</span>
+db.car_sales.<span class="o">aggregate</span>([
+  {<span class="o">$group</span>: {_id:<span class="s">"$manufacturer"</span>, total:{<span class="o">$sum</span>:<span class="s">"$price"</span>}}},
+  {<span class="o">$match</span>: {total:{<span class="o">$lt</span>:<span class="n">10000</span>}}},
+  {<span class="o">$sort</span>:  {total:<span class="n">1</span>}}
+])</pre>
+    <p class="note">Course stages: <code>$match</code> (filter), <code>$project</code> (reshape/pick fields), <code>$group</code> (aggregate), <code>$count</code>, plus <code>$unwind</code> for arrays.</p>
+  </section>
+
+  <section class="mongo" id="mongo-arr">
+    <h2><span class="dot"></span>Arrays &amp; Embedded Objects<span class="lbl">nested data</span></h2>
+    <pre><span class="c">// sample document</span>
+{ first_name:<span class="s">"Michael"</span>,
+  phone:[ <span class="s">"321-654-9870"</span>, <span class="s">"321-789-6540"</span> ],
+  last_vitals:{ height:<span class="n">177</span>, weight:<span class="n">80</span>, blood_pressure:[<span class="n">125</span>,<span class="n">82</span>] },
+  visits:[ {date:<span class="s">"2023-05-20T14:30"</span>, doctor:<span class="s">"Taylor"</span>} ] }
+
+<span class="c">// dot notation (must be quoted) to reach embedded fields</span>
+db.patients.<span class="o">find</span>( {<span class="s">"last_vitals.height"</span>:<span class="n">175</span>} )
+db.patients.<span class="o">find</span>( {<span class="s">"last_vitals.weight"</span>:{<span class="o">$gt</span>:<span class="n">80</span>}} )
+
+<span class="c">// simple-array search: direct value OR by position (0-indexed)</span>
+db.patients.<span class="o">find</span>( {<span class="s">"phone"</span>:<span class="s">"134-411-7696"</span>} )
+db.patients.<span class="o">find</span>( {<span class="s">"last_vitals.blood_pressure.1"</span>:{<span class="o">$gt</span>:<span class="n">80</span>}} )  <span class="c">// 2nd element</span>
+
+<span class="c">// array of objects => $elemMatch</span>
+db.patients.<span class="o">find</span>( {visits:{<span class="o">$elemMatch</span>:{doctor:<span class="s">"Taylor"</span>}}} )
+
+<span class="c">// update field inside an embedded object</span>
+db.patients.<span class="o">updateOne</span>( {first_name:<span class="s">"Sarah"</span>},
+                     {<span class="o">$set</span>:{<span class="s">"last_vitals.weight"</span>:<span class="n">75</span>}} )
+
+<span class="c">// $unwind: each array element becomes its own document</span>
+db.patients.<span class="o">aggregate</span>([ {<span class="o">$unwind</span>:<span class="s">"$visits"</span>} ])</pre>
+  </section>
+
+  <section class="mongo" id="mongo-idx">
+    <h2><span class="dot"></span>Indexes &amp; Document Design<span class="lbl">tuning</span></h2>
+    <pre>db.patients.<span class="o">createIndex</span>( {phone:<span class="n">1</span>} )                 <span class="c">// 1=asc, -1=desc</span>
+db.patients.<span class="o">createIndex</span>( {qid:<span class="n">1</span>}, {unique:<span class="k">true</span>} )
+db.logs.<span class="o">createIndex</span>( {created:<span class="n">1</span>}, {expireAfterSeconds:<span class="n">3600</span>} )</pre>
+    <table class="tbl">
+      <tr><th>Index type</th><th>Use</th></tr>
+      <tr><td><code>Single field</code></td><td>One field</td></tr>
+      <tr><td><code>Compound</code></td><td>Multiple fields</td></tr>
+      <tr><td><code>Multikey</code></td><td>Array fields</td></tr>
+      <tr><td><code>Geospatial</code> / <code>Text</code></td><td>Location / text search</td></tr>
+    </table>
+    <h3>Embed vs Reference</h3>
+    <table class="tbl">
+      <tr><th>Cardinality</th><th>Approach</th></tr>
+      <tr><td>One-to-few (2–20)</td><td><b>Embed</b> the documents directly</td></tr>
+      <tr><td>One-to-many (hundreds)</td><td>Array of <b>references</b> in the parent</td></tr>
+      <tr><td>One-to-squillions</td><td>Reference to the <b>parent</b> in each child</td></tr>
+    </table>
+    <p class="note"><b>Rules:</b> (1) Favor embedding unless there's a reason not to. (2) Needing an object on its own = don't embed. (3) Avoid joins/lookups when possible. (4) Arrays shouldn't grow unbounded. (5) Model to match your access patterns. Doc limit = <b>16 MB</b>.</p>
+  </section>
+
+  <footer>SQL ↔ MongoDB · derived from L1–L5 course slides</footer>
+</div>
+</body>
+</html>
